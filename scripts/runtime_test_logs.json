@@ -1,0 +1,117 @@
+[
+  {
+    "command": "help",
+    "output": "\n╔════════════════════════════════════════════════════════════════╗\n║                    MPF v2.0 - MAIN MENU                        ║\n╚════════════════════════════════════════════════════════════════╝\n\nCore Commands\n=============\n  help                    Display this help menu\n  about                   Show framework research positioning\n  exit, quit              Exit the framework\n  \nStandards & Compliance\n======================\n  standards owasp         View OWASP Mobile Top 10\n  standards mapping       View Exploit-to-OWASP mapping\n  coverage owasp          View OWASP detection coverage\n  report owasp|html       Generate OWASP or HTML dashboard\n  \nAttack Chain Analysis\n=====================\n  attack-chain generate   Generate attack chains from static analysis\n  attack-chain load       Load vulnerabilities from file\n  attack-chain export     Export attack chains to JSON\n  \nModule Selection\n================\n  use <module>            Select a module (TAB for completion)\n  back                    Return to main menu\n  \nDiscovery Commands\n==================\n  show exploits           List all exploit modules (9 available)\n  show payloads           List all payload modules (13 available)\n  show auxiliary          List auxiliary modules (2 available)\n  show all                List everything\n  search <term>           Search modules with filters\n\nQuick Start\n===========\n  1. Run static analysis:\n     use auxiliary/static_analysis\n     \n  2. Search for exploits:\n     search <vulnerability_type>\n     \n  3. Select and configure:\n     use exploit/android/<module>\n     \n  4. Get context help:\n     help exploit\n\nAvailable Module Types\n======================\n  Exploits (9):\n    • exported_provider      - ContentProvider exploitation\n    • exported_activity      - Activity exploitation\n    • exported_service       - Service exploitation\n    • insecure_broadcast     - BroadcastReceiver exploitation\n    • webview_rce            - WebView RCE\n    • deeplink_injection     - Deep link attacks\n    • sql_injection          - SQL injection via providers\n    • path_traversal         - Path traversal attacks\n    • insecure_webview       - WebView configuration issues\n\n  Payloads (13):\n    Singles (8):  intent_injection, data_exfiltration, provider_query,\n                 deeplink_trigger, permission_escalation, sql_injection,\n                 file_extraction, screenshot_capture\n    Stagers (1):  frida_injector\n    Stages (3):   ssl_unpinning, method_hooking, memory_dump\n    Meterpreter:  app_shell (24 commands)\n\n  Auxiliary (2):\n    • static_analysis        - APK static analysis\n    • dynamic_analysis       - Runtime behavior analysis\n\nSearch Examples\n===============\n  search provider                    - Find provider-related modules\n  search type:exploit sql            - Find SQL injection exploits\n  search type:payload data           - Find data exfiltration payloads\n  search platform:android webview    - Find Android WebView modules\n\nTips\n====\n  • Use TAB for auto-completion\n  • Type 'help <context>' for specific help\n  • All commands support TAB completion\n  • Results saved to reports/ directory\n\n╔════════════════════════════════════════════════════════════════╗\n║  Type 'help auxiliary', 'help exploit', or 'help payload'      ║\n║  for context-specific commands and examples                    ║\n╚════════════════════════════════════════════════════════════════╝\n\n",
+    "error": ""
+  },
+  {
+    "command": "show all",
+    "output": "\nExploits\n========\n\n  exploit/android/deeplink_injection\n  exploit/android/exported_activity\n  exploit/android/exported_provider\n  exploit/android/exported_service\n  exploit/android/insecure_broadcast\n  exploit/android/insecure_webview\n  exploit/android/path_traversal\n  exploit/android/sql_injection\n  exploit/android/webview_rce\n\n\nPayloads\n========\n\nSingles\n-------\n  payload/android/singles/data_exfiltration\n  payload/android/singles/deeplink_trigger\n  payload/android/singles/file_extraction\n  payload/android/singles/intent_injection\n  payload/android/singles/permission_escalation\n  payload/android/singles/provider_query\n  payload/android/singles/screenshot_capture\n  payload/android/singles/sql_injection\n\nStagers\n-------\n  payload/android/stagers/frida_injector\n\nStages\n-------\n  payload/android/stages/memory_dump\n  payload/android/stages/method_hooking\n  payload/android/stages/ssl_unpinning\n\nMeterpreter\n-----------\n  payload/android/meterpreter/app_shell\n\n\nAuxiliary Modules\n=================\n\n  auxiliary/static_analysis\n  auxiliary/dynamic_analysis\n  auxiliary/intel_analysis\n\n",
+    "error": ""
+  },
+  {
+    "command": "show exploits",
+    "output": "\nExploits\n========\n\n  exploit/android/deeplink_injection\n  exploit/android/exported_activity\n  exploit/android/exported_provider\n  exploit/android/exported_service\n  exploit/android/insecure_broadcast\n  exploit/android/insecure_webview\n  exploit/android/path_traversal\n  exploit/android/sql_injection\n  exploit/android/webview_rce\n\n",
+    "error": ""
+  },
+  {
+    "command": "show payloads",
+    "output": "\nPayloads\n========\n\nSingles\n-------\n  payload/android/singles/data_exfiltration\n  payload/android/singles/deeplink_trigger\n  payload/android/singles/file_extraction\n  payload/android/singles/intent_injection\n  payload/android/singles/permission_escalation\n  payload/android/singles/provider_query\n  payload/android/singles/screenshot_capture\n  payload/android/singles/sql_injection\n\nStagers\n-------\n  payload/android/stagers/frida_injector\n\nStages\n-------\n  payload/android/stages/memory_dump\n  payload/android/stages/method_hooking\n  payload/android/stages/ssl_unpinning\n\nMeterpreter\n-----------\n  payload/android/meterpreter/app_shell\n\n",
+    "error": ""
+  },
+  {
+    "command": "show auxiliary",
+    "output": "\nAuxiliary Modules\n=================\n\n  auxiliary/static_analysis\n  auxiliary/dynamic_analysis\n  auxiliary/intel_analysis\n\n",
+    "error": ""
+  },
+  {
+    "command": "search provider",
+    "output": "\nMatching Modules\n================\n\nExploits:\n----------------------------------------\n  exploit/android/exported_provider [standard] (CVE-2023-XXXXX)\n\nPayloads:\n----------------------------------------\n  payload/android/singles/provider_query [critical]\n\n2 module(s) found\n",
+    "error": ""
+  },
+  {
+    "command": "use auxiliary/static_analysis",
+    "output": "[+] Loaded auxiliary: auxiliary/static_analysis\n",
+    "error": ""
+  },
+  {
+    "command": "show options",
+    "output": "\nModule Options:\n\nName                 Required   Current         Description\n--------------------------------------------------------------------------------\nAPK                  yes                        Path to APK file for analysis\nOUTPUT_DIR           no         reports/static  Output directory for results\nWORKSPACE            no         workspace       Workspace directory for temporary files\n",
+    "error": ""
+  },
+  {
+    "command": "set APK dummy_test.apk",
+    "output": "[+] APK => dummy_test.apk\n",
+    "error": ""
+  },
+  {
+    "command": "set OUTPUT_DIR reports/static",
+    "output": "[+] OUTPUT_DIR => reports/static\n",
+    "error": ""
+  },
+  {
+    "command": "set WORKSPACE workspace",
+    "output": "[+] WORKSPACE => workspace\n",
+    "error": ""
+  },
+  {
+    "command": "run",
+    "output": "[*] Running module...\n[*] Starting static analysis...\n[*] Target APK: dummy_test.apk\n[*] Decompiling APK with apktool...\n[+] APK decompiled successfully\n[*] Parsing AndroidManifest.xml...\n[+] Package: jakhar.aseem.diva\n[*] Checking Network Security Config (M5)...\n[*] Scanning for hardcoded secrets (M1)...\n[*] Checking Binary Protections (M7)...\n[*] Checking Insecure Data Storage (M9)...\n[*] Checking Cryptography (M10)...\n[*] Checking Input Validation (M4)...\n[*] Checking Privacy Controls (M6)...\n[+] [+] HTML report generated: reports/html/static/jakhar.aseem.diva/report.html\n[+] Static analysis complete\n[*] Findings: 6\n[*] Results saved to: reports/static/static_analysis_1779108188.json\n[*] Static analysis completed\n[*] Results saved to: reports/static/static_analysis_1779108189.json\n",
+    "error": ""
+  },
+  {
+    "command": "use auxiliary/intel_analysis",
+    "output": "[+] Loaded auxiliary: auxiliary/intel_analysis\n",
+    "error": ""
+  },
+  {
+    "command": "show options",
+    "output": "\nModule Options:\n\nName                 Required   Current         Description\n--------------------------------------------------------------------------------\nAPK                  yes                        Path to APK file\nOUTPUT_DIR           no         reports/intel   Output directory\nWORKSPACE            no         workspace       Workspace directory\nVERBOSE              no         true            Show detailed output\n",
+    "error": ""
+  },
+  {
+    "command": "set APK dummy_test.apk",
+    "output": "[+] APK => dummy_test.apk\n",
+    "error": ""
+  },
+  {
+    "command": "set OUTPUT_DIR reports/intel",
+    "output": "[+] OUTPUT_DIR => reports/intel\n",
+    "error": ""
+  },
+  {
+    "command": "set WORKSPACE workspace",
+    "output": "[+] WORKSPACE => workspace\n",
+    "error": ""
+  },
+  {
+    "command": "run",
+    "output": "[*] Running module...\n[*] Phase 1/6: Running static analysis...\n[*] Starting static analysis...\n[*] Target APK: dummy_test.apk\n[*] Decompiling APK with apktool...\n[+] APK decompiled successfully\n[*] Parsing AndroidManifest.xml...\n[+] Package: jakhar.aseem.diva\n[*] Executing OWASP Rule Engine...\n[*] Running rule: Improper Credential Usage (M1)\n[*] Running rule: Insecure Authentication/Authorization (M3)\n[*] Running rule: Insufficient Input/Output Validation (M4)\n[*] Running rule: Insecure Communication (M5)\n[*] Running rule: Inadequate Privacy Controls (M6)\n[*] Running rule: Insufficient Binary Protections (M7)\n[*] Running rule: Insecure Data Storage (M9)\n[*] Running rule: Insufficient Cryptography (M10)\n[+] Static analysis complete\n[*] Findings: 6\n[*] Results saved to: reports/intel/static/static_analysis_1779108189.json\n[+] Static analysis: 6 findings\n[*] Phase 2/6: Applying CVSS v3.1 + OWASP hybrid scoring...\n[+] CVSS scoring: 1 critical, 1 high\n[*] Phase 3/6: Generating explainability analysis...\n[+] Explainability: 6 findings explained\n[*] Phase 4/6: Correlating vulnerabilities...\n[+] Correlation: 0 compound vulnerabilities found\n[*] Phase 5/6: Building attack graph...\n[+] Attack graph: 0 active attack paths\n[+] Exploitation probability: 0.0%\n[*] Phase 6/6: Generating payload recommendations...\n[+] Payload recommendations: 9 payloads recommended\n[*]   Top: payload/android/singles/provider_query (confidence: 95%)\n[*]   Reason: Direct ContentProvider query to enumerate and extract all database records\n\n============================================================\n MPF INTELLIGENCE ANALYSIS SUMMARY\n============================================================\n  Package:              jakhar.aseem.diva\n  Total Findings:       6\n  Critical:             1\n  High:                 1\n  Compound Vulns:       0\n  Attack Paths:         0\n  Critical Paths:       0\n  Exploit Probability:  0.0%\n  Attack Surface Score: 5.1/10\n  Overall Risk:         0.0/10 (NONE)\n  OWASP Compliance:     95.0/100\n============================================================\n[+] [+] HTML report generated: reports/html/intel/jakhar.aseem.diva/report.html\n[+] Full report saved to: reports/intel/intel_analysis_1779108189.json\n[TEST ERROR] Errno::ENOENT: No such file or directory @ rb_sysopen - reports/auxiliary/auxiliary_1779108189.json\nD:/clgs/Github/Projects/mobile-ptva-framework/lib/mpf/core/console.rb:1128:in 'IO.write'\nD:/clgs/Github/Projects/mobile-ptva-framework/lib/mpf/core/console.rb:1128:in 'MPF::Core::Console#run_exploit'\nD:/clgs/Github/Projects/mobile-ptva-framework/lib/mpf/core/console.rb:280:in 'MPF::Core::Console#handle_command'\nscripts/runtime_test.rb:21:in 'RuntimeTester#capture'\nscripts/runtime_test.rb:104:in '<main>'\n",
+    "error": ""
+  },
+  {
+    "command": "use auxiliary/dynamic_analysis",
+    "output": "[+] Loaded auxiliary: auxiliary/dynamic_analysis\n",
+    "error": ""
+  },
+  {
+    "command": "show options",
+    "output": "\nModule Options:\n\nName                 Required   Current         Description\n--------------------------------------------------------------------------------\nAPK                  yes                        Path to APK file for analysis\nPACKAGE              yes                        Application package name\nDEVICE               no         emulator-5554   Target device ID\nDURATION             no         60              Analysis duration in seconds\nOUTPUT_DIR           no         reports/dynamic Output directory for results\n",
+    "error": ""
+  },
+  {
+    "command": "set APK dummy_test.apk",
+    "output": "[+] APK => dummy_test.apk\n",
+    "error": ""
+  },
+  {
+    "command": "set PACKAGE jakhar.aseem.diva",
+    "output": "[+] PACKAGE => jakhar.aseem.diva\n",
+    "error": ""
+  },
+  {
+    "command": "run",
+    "output": "[*] Running module...\n[*] ADB not installed or not in PATH\n[*] Results saved to: reports/dynamic/dynamic_1779108189.json\n",
+    "error": ""
+  }
+]

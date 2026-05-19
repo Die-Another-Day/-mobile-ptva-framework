@@ -1,0 +1,288 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# MPF Emulator CLI
+# Standalone tool for managing Android emulators
+
+require_relative '../lib/mpf/emulator/manager'
+require 'optparse'
+require 'json'
+
+class MPFEmulatorCLI
+  def initialize
+    @manager = MPF::Emulator::Manager.new
+    @options = {}
+  end
+
+  def run(args)
+    parse_options(args)
+
+    command = args.shift
+    case command
+    when 'list'
+      list_emulators
+    when 'start'
+      start_emulator(args[0])
+    when 'stop'
+      stop_emulator(args[0])
+    when 'status'
+      show_status(args[0])
+    when 'snapshot'
+      create_snapshot(args[0], args[1])
+    when 'restore'
+      restore_snapshot(args[0], args[1])
+    when 'reset'
+      reset_emulator(args[0])
+    when 'register'
+      register_emulator(args)
+    else
+      show_usage
+    end
+  end
+
+  private
+
+  def parse_options(args)
+    OptionParser.new do |opts|
+      opts.banner = "Usage: mpf-emulator [command] [options]"
+
+      opts.on("-j", "--json", "Output in JSON format") do
+        @options[:json] = true
+      end
+
+      opts.on("-v", "--verbose", "Verbose output") do
+        @options[:verbose] = true
+      end
+
+      opts.on("-h", "--help", "Show this help") do
+        puts opts
+        exit
+      end
+    end.parse!(args)
+  end
+
+  def list_emulators
+    emulators = @manager.list
+
+    if @options[:json]
+      puts JSON.pretty_generate(emulators)
+      return
+    end
+
+    if emulators.empty?
+      puts "No emulators configured"
+      return
+    end
+
+    puts "\nConfigured Emulators:"
+    puts "=" * 60
+
+    emulators.each do |name, status|
+      state_symbol = case status[:state]
+                     when :ready then "✓"
+                     when :booting then "⟳"
+                     when :error then "✗"
+                     else "○"
+                     end
+
+      puts "\n#{state_symbol} #{name}"
+      puts "  State:      #{status[:state]}"
+      puts "  ADB Device: #{status[:adb_device_id] || 'N/A'}"
+      puts "  Uptime:     #{status[:uptime] || 'N/A'}"
+      puts "  API Level:  #{status[:config][:api_level]}"
+      puts "  Arch:       #{status[:config][:arch]}"
+    end
+
+    puts "\n"
+  end
+
+  def start_emulator(name)
+    unless name
+      puts "Error: Emulator name required"
+      puts "Usage: mpf-emulator start <name>"
+      exit 1
+    end
+
+    puts "Starting emulator: #{name}..." if @options[:verbose]
+    result = @manager.start(name)
+
+    if @options[:json]
+      puts JSON.pretty_generate(result)
+    elsif result[:success]
+      puts "✓ Emulator started successfully"
+      puts "  ADB Device: #{result[:adb_device_id]}"
+    else
+      puts "✗ Failed to start emulator: #{result[:message]}"
+      exit 1
+    end
+  end
+
+  def stop_emulator(name)
+    puts "Stopping emulator: #{name || 'active'}..." if @options[:verbose]
+    result = @manager.stop(name)
+
+    if @options[:json]
+      puts JSON.pretty_generate(result)
+    elsif result[:success]
+      puts "✓ Emulator stopped successfully"
+    else
+      puts "✗ Failed to stop emulator: #{result[:message]}"
+      exit 1
+    end
+  end
+
+  def show_status(name)
+    status = @manager.status(name)
+
+    if @options[:json]
+      puts JSON.pretty_generate(status)
+      return
+    end
+
+    if status[:error]
+      puts "Error: #{status[:error]}"
+      exit 1
+    end
+
+    puts "\nEmulator Status:"
+    puts "=" * 60
+    puts "Name:       #{status[:name]}"
+    puts "State:      #{status[:state]}"
+    puts "ADB Device: #{status[:adb_device_id] || 'N/A'}"
+    puts "Uptime:     #{status[:uptime] || 'N/A'}"
+    puts "\nConfiguration:"
+    puts "  API Level:  #{status[:config][:api_level]}"
+    puts "  Arch:       #{status[:config][:arch]}"
+    puts "  Memory:     #{status[:config][:memory]} MB"
+    puts "  Headless:   #{status[:config][:headless]}"
+    puts "\n"
+  end
+
+  def create_snapshot(emulator_name, snapshot_name)
+    unless snapshot_name
+      puts "Error: Snapshot name required"
+      puts "Usage: mpf-emulator snapshot <emulator_name> <snapshot_name>"
+      exit 1
+    end
+
+    result = @manager.snapshot(snapshot_name)
+
+    if @options[:json]
+      puts JSON.pretty_generate(result)
+    elsif result[:success]
+      puts "✓ Snapshot created: #{snapshot_name}"
+    else
+      puts "✗ Failed to create snapshot: #{result[:message]}"
+      exit 1
+    end
+  end
+
+  def restore_snapshot(emulator_name, snapshot_name)
+    unless emulator_name && snapshot_name
+      puts "Error: Emulator and snapshot names required"
+      puts "Usage: mpf-emulator restore <emulator_name> <snapshot_name>"
+      exit 1
+    end
+
+    result = @manager.restore(emulator_name, snapshot_name)
+
+    if @options[:json]
+      puts JSON.pretty_generate(result)
+    elsif result[:success]
+      puts "✓ Snapshot restored: #{snapshot_name}"
+    else
+      puts "✗ Failed to restore snapshot: #{result[:message]}"
+      exit 1
+    end
+  end
+
+  def reset_emulator(name)
+    result = @manager.reset(name)
+
+    if @options[:json]
+      puts JSON.pretty_generate(result)
+    elsif result[:success]
+      puts "✓ Emulator reset successfully"
+    else
+      puts "✗ Failed to reset emulator: #{result[:message]}"
+      exit 1
+    end
+  end
+
+  def register_emulator(args)
+    if args.length < 2
+      puts "Error: Name and type required"
+      puts "Usage: mpf-emulator register <name> <type> [options]"
+      exit 1
+    end
+
+    name = args[0]
+    type = args[1].to_sym
+    config = {}
+
+    # Parse config options
+    args[2..-1]&.each do |arg|
+      key, value = arg.split('=')
+      config[key.to_sym] = value if key && value
+    end
+
+    result = @manager.register(name, type, config)
+
+    if @options[:json]
+      puts JSON.pretty_generate(result)
+    elsif result[:success]
+      puts "✓ Emulator registered: #{name}"
+    else
+      puts "✗ Failed to register emulator: #{result[:message]}"
+      exit 1
+    end
+  end
+
+  def show_usage
+    puts <<~USAGE
+      MPF Emulator CLI - Manage Android emulators for MPF
+
+      Usage:
+        mpf-emulator <command> [options]
+
+      Commands:
+        list                           List all configured emulators
+        start <name>                   Start an emulator
+        stop [name]                    Stop an emulator
+        status [name]                  Show emulator status
+        snapshot <emu> <name>          Create a snapshot
+        restore <emu> <snapshot>       Restore from snapshot
+        reset [name]                   Reset emulator to clean state
+        register <name> <type> [opts]  Register new emulator
+
+      Options:
+        -j, --json                     Output in JSON format
+        -v, --verbose                  Verbose output
+        -h, --help                     Show this help
+
+      Examples:
+        # List emulators
+        mpf-emulator list
+
+        # Start emulator
+        mpf-emulator start qemu-api30-x86
+
+        # Check status
+        mpf-emulator status
+
+        # Create snapshot
+        mpf-emulator snapshot qemu-api30-x86 clean_state
+
+        # Stop emulator
+        mpf-emulator stop
+
+      For more information, see: EMULATOR_INTEGRATION_DESIGN.md
+    USAGE
+  end
+end
+
+# Run CLI
+if __FILE__ == $0
+  cli = MPFEmulatorCLI.new
+  cli.run(ARGV)
+end

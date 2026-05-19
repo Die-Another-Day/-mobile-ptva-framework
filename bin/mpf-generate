@@ -1,0 +1,237 @@
+#!/usr/bin/env ruby
+
+# MPF-Generate - Payload generation tool (analogous to msfvenom)
+# Generates standalone payloads for mobile application testing
+
+require_relative '../lib/mpf/core/module_manager'
+require 'optparse'
+require 'json'
+
+class MPFGenerate
+  def initialize
+    @module_manager = MPF::Core::ModuleManager.new
+    @options = {}
+  end
+
+  def run(args)
+    parse_options(args)
+    
+    if @options[:list]
+      list_payloads
+    elsif @options[:payload]
+      generate_payload
+    else
+      show_help
+    end
+  end
+
+  private
+
+  def parse_options(args)
+    OptionParser.new do |opts|
+      opts.banner = "MPF Payload Generator v2.0\n\n"
+      opts.banner += "Usage: mpf-generate [options]\n\n"
+
+      opts.on('-p', '--payload PAYLOAD', 'Payload to generate') do |p|
+        @options[:payload] = p
+      end
+
+      opts.on('-l', '--list', 'List available payloads') do
+        @options[:list] = true
+      end
+
+      opts.on('-o', '--output FILE', 'Output file') do |f|
+        @options[:output] = f
+      end
+
+      opts.on('-f', '--format FORMAT', 'Output format (adb, script, apk)') do |f|
+        @options[:format] = f
+      end
+
+      opts.on('--set OPTION=VALUE', 'Set payload option') do |opt|
+        key, value = opt.split('=', 2)
+        @options[:payload_options] ||= {}
+        @options[:payload_options][key] = value
+      end
+
+      opts.on('-h', '--help', 'Show this help') do
+        puts opts
+        exit
+      end
+    end.parse!(args)
+  end
+
+  def show_help
+    puts <<~HELP
+      MPF Payload Generator v2.0
+      ==========================
+
+      Generate standalone payloads for mobile application testing
+
+      Usage:
+        mpf-generate -p <payload> [options]
+
+      Options:
+        -p, --payload PAYLOAD        Payload to generate
+        -l, --list                   List available payloads
+        -o, --output FILE            Output file
+        -f, --format FORMAT          Output format (adb, script, apk)
+        --set OPTION=VALUE           Set payload option
+        -h, --help                   Show this help
+
+      Examples:
+        # List all payloads
+        mpf-generate -l
+
+        # Generate intent injection payload
+        mpf-generate -p payload/android/singles/intent_injection \\
+          --set TARGET_PACKAGE=com.example.app \\
+          --set TARGET_COMPONENT=.MainActivity \\
+          -o intent_payload.sh
+
+        # Generate provider query payload
+        mpf-generate -p payload/android/singles/provider_query \\
+          --set TARGET_PACKAGE=com.example.app \\
+          --set PROVIDER_URI=content://com.example.provider \\
+          -f adb -o query.sh
+
+        # Generate Frida injection script
+        mpf-generate -p payload/android/stagers/frida_injector \\
+          --set TARGET_PACKAGE=com.example.app \\
+          --set FRIDA_SCRIPT=hooks/ssl_bypass.js \\
+          -o inject.sh
+
+    HELP
+  end
+
+  def list_payloads
+    payloads = @module_manager.list_modules(:payloads)
+    
+    puts "\nAvailable Payloads"
+    puts "==================\n\n"
+    
+    # Group by type
+    singles = payloads.select { |p, _| p.include?('/singles/') }
+    stagers = payloads.select { |p, _| p.include?('/stagers/') }
+    stages = payloads.select { |p, _| p.include?('/stages/') }
+    meterpreter = payloads.select { |p, _| p.include?('/meterpreter/') }
+    
+    if singles.any?
+      puts "Singles (Standalone Payloads)"
+      puts "-" * 40
+      singles.each { |path, _| puts "  #{path}" }
+      puts
+    end
+    
+    if stagers.any?
+      puts "Stagers (First-Stage Payloads)"
+      puts "-" * 40
+      stagers.each { |path, _| puts "  #{path}" }
+      puts
+    end
+    
+    if stages.any?
+      puts "Stages (Second-Stage Payloads)"
+      puts "-" * 40
+      stages.each { |path, _| puts "  #{path}" }
+      puts
+    end
+    
+    if meterpreter.any?
+      puts "Meterpreter (Interactive Shells)"
+      puts "-" * 40
+      meterpreter.each { |path, _| puts "  #{path}" }
+      puts
+    end
+    
+    puts "Total: #{payloads.length} payload(s)\n\n"
+  end
+
+  def generate_payload
+    payload_path = @options[:payload]
+    
+    # Load payload module
+    payload = @module_manager.instantiate_payload(payload_path)
+    
+    unless payload
+      puts "[-] Failed to load payload: #{payload_path}"
+      exit 1
+    end
+
+    puts "[*] Generating payload: #{payload.info[:name]}"
+    
+    # Set options
+    if @options[:payload_options]
+      @options[:payload_options].each do |key, value|
+        if payload.set_option(key, value)
+          puts "[+] #{key} => #{value}"
+        else
+          puts "[-] Unknown option: #{key}"
+        end
+      end
+    end
+
+    # Validate
+    validation = payload.validate
+    unless validation[:valid]
+      puts "[-] Payload validation failed: #{validation[:errors]}"
+      exit 1
+    end
+
+    # Generate
+    puts "[*] Generating payload..."
+    generated = payload.generate
+
+    # Format output
+    output = format_output(generated)
+    
+    # Save or display
+    if @options[:output]
+      File.write(@options[:output], output)
+      puts "[+] Payload saved to: #{@options[:output]}"
+      
+      # Make executable if shell script
+      if @options[:output].end_with?('.sh')
+        File.chmod(0755, @options[:output])
+        puts "[+] Made executable"
+      end
+    else
+      puts "\nGenerated Payload:"
+      puts "=" * 60
+      puts output
+      puts "=" * 60
+    end
+
+    puts "\n[+] Payload generation complete"
+    puts "[*] Type: #{generated[:type]}"
+    puts "[*] Description: #{generated[:description]}"
+    puts "[*] Impact: #{generated[:impact]}"
+  end
+
+  def format_output(generated)
+    format = @options[:format] || 'adb'
+    
+    case format
+    when 'adb'
+      if generated[:command]
+        "#!/bin/bash\n# MPF Generated Payload\n# #{generated[:description]}\n\n#{generated[:command]}\n"
+      else
+        JSON.pretty_generate(generated)
+      end
+    when 'script'
+      if generated[:script_content]
+        generated[:script_content]
+      else
+        generated[:command] || JSON.pretty_generate(generated)
+      end
+    when 'json'
+      JSON.pretty_generate(generated)
+    else
+      generated[:command] || JSON.pretty_generate(generated)
+    end
+  end
+end
+
+# Run generator
+generator = MPFGenerate.new
+generator.run(ARGV)

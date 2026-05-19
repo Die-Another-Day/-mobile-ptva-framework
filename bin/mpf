@@ -1,0 +1,10 @@
+#!/usr/bin/env ruby
+
+# MPF - Mobile Penetration Testing Framework
+# Version 2.0.0 - Metasploit-inspired Edition
+
+require_relative '../lib/mpf/core/console'
+
+# Start the MPF console
+console = MPF::Core::Console.new
+console.start

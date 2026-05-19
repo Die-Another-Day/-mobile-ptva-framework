@@ -1,0 +1,156 @@
+# MPF Emulator Configuration
+# Define custom emulators for your testing environment
+
+emulators:
+  # Default QEMU emulators (pre-configured)
+  qemu-api30-x86:
+    type: qemu
+    api_level: 30
+    arch: x86_64
+    memory: 2048
+    headless: true
+    auto_snapshot: true
+    boot_timeout: 120
+
+  qemu-api29-x86:
+    type: qemu
+    api_level: 29
+    arch: x86_64
+    memory: 2048
+    headless: true
+    auto_snapshot: true
+    boot_timeout: 120
+
+  qemu-api30-arm:
+    type: qemu
+    api_level: 30
+    arch: arm64-v8a
+    memory: 4096
+    headless: true
+    auto_snapshot: true
+    boot_timeout: 180
+
+  # Custom emulator examples
+  # Uncomment and modify as needed
+
+  # High-memory emulator for intensive testing
+  # qemu-high-mem:
+  #   type: qemu
+  #   api_level: 30
+  #   arch: x86_64
+  #   memory: 8192
+  #   headless: true
+  #   auto_snapshot: true
+  #   boot_timeout: 120
+
+  # GUI emulator for manual testing
+  # qemu-gui:
+  #   type: qemu
+  #   api_level: 30
+  #   arch: x86_64
+  #   memory: 2048
+  #   headless: false
+  #   auto_snapshot: false
+  #   boot_timeout: 120
+
+  # Older Android version for compatibility testing
+  # qemu-api28-x86:
+  #   type: qemu
+  #   api_level: 28
+  #   arch: x86_64
+  #   memory: 2048
+  #   headless: true
+  #   auto_snapshot: true
+  #   boot_timeout: 120
+
+# Global emulator settings
+global:
+  # Default emulator to use when AUTO_START_EMULATOR is enabled
+  default_emulator: qemu-api30-x86
+  
+  # Automatically start emulator when needed
+  auto_start: false
+  
+  # Automatically stop emulator after module execution
+  auto_stop: false
+  
+  # Create snapshot before running exploits
+  auto_snapshot_before_exploit: true
+  
+  # Restore snapshot after exploit (for clean state)
+  auto_restore_after_exploit: false
+  
+  # Maximum number of concurrent emulators
+  max_concurrent: 3
+  
+  # Emulator startup timeout (seconds)
+  startup_timeout: 180
+  
+  # ADB connection retry attempts
+  adb_retry_attempts: 5
+  
+  # ADB connection retry delay (seconds)
+  adb_retry_delay: 2
+
+# Android SDK configuration
+android_sdk:
+  # Path to Android SDK (leave empty to auto-detect)
+  path: ""
+  
+  # Preferred system image source
+  # Options: google_apis, google_apis_playstore, default
+  system_image_source: google_apis
+  
+  # Auto-download missing system images
+  auto_download_images: true
+  
+  # AVD storage location (leave empty for default)
+  avd_path: ""
+
+# Advanced settings
+advanced:
+  # Enable emulator console telnet access
+  enable_console: false
+  
+  # Console port range
+  console_port_start: 5554
+  console_port_end: 5584
+  
+  # Enable QEMU monitor
+  enable_qemu_monitor: false
+  
+  # Emulator log level (verbose, debug, info, warning, error)
+  log_level: info
+  
+  # Save emulator logs
+  save_logs: true
+  
+  # Log directory
+  log_directory: logs/emulator
+  
+  # Enable GPU acceleration (requires host GPU support)
+  gpu_acceleration: false
+  
+  # GPU mode (auto, host, swiftshader_indirect, angle_indirect, guest)
+  gpu_mode: swiftshader_indirect
+  
+  # Enable hardware keyboard
+  hardware_keyboard: false
+  
+  # Enable audio
+  audio: false
+  
+  # Network mode (user, bridge, tap)
+  network_mode: user
+  
+  # DNS servers (comma-separated)
+  dns_servers: "8.8.8.8,8.8.4.4"
+  
+  # HTTP proxy
+  http_proxy: ""
+  
+  # Enable snapshot save on exit
+  snapshot_on_exit: true
+  
+  # Wipe data on startup
+  wipe_data_on_startup: false
