@@ -1,0 +1,107 @@
+      def handle_about_command
+        output = <<~ABOUT
+        
+          ╔════════════════════════════════════════════════════════════════╗
+          ║           MPF - Mobile Security Validation Platform            ║
+          ╚════════════════════════════════════════════════════════════════╝
+          
+          Research Positioning
+          ====================
+          MPF is designed as a modular, academic-grade security validation framework 
+          that bridges the gap between automated scanning and manual penetration testing.
+          
+          Core Principles:
+            1. Standards-Aligned: Strict adherence to OWASP Mobile Top 10 (2024).
+            2. Non-Destructive: Emphasis on safe validation over aggressive exploitation.
+            3. Analyst-in-the-Loop: Designed to augment human intelligence, not replace it.
+            4. Reproducible: consistent environments via emulator integration.
+            
+          Architecture:
+            • Core: Modular plugin system (Exploits, Payloads, Analysis)
+            • Rules: Centralized, reusable detection logic (Rule Engine)
+            • Compliance: quantifiable risk assessment (Compliance Engine)
+            
+          Version: 2.1.0-research
+          License: MIT
+          
+        ABOUT
+        puts output
+      end
+
+      def handle_coverage_command(args)
+        if args.nil? || args.strip.empty? || args.downcase != 'owasp'
+           puts "Usage: coverage owasp"
+           return
+        end
+
+        puts "\nOWASP Mobile Top 10 Coverage Analysis"
+        puts "=====================================\n\n"
+        
+        # Load registry to check rules
+        require_relative '../analysis/rules/rule_registry'
+        registry = MPF::Analysis::Rules::RuleRegistry.new
+        
+        rules = registry.all_rules
+        covered_categories = rules.map(&:owasp_category).uniq.sort
+        
+        all_categories = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10']
+        missing_categories = all_categories - covered_categories
+        
+        puts "Fully Supported:    #{covered_categories.join(', ')}"
+        puts "Partially Supported: #{['M2', 'M8'].join(', ')} (Manual/Pending)"
+        puts "Missing:            #{missing_categories.empty? ? 'None' : missing_categories.join(', ')}"
+        
+        score = (covered_categories.length.to_f / 10.0) * 100
+        puts "-" * 40
+        puts "Coverage Score:     #{score.to_i}%"
+        puts "\n"
+      end
+
+      def handle_standards_command(args)
+        if args.nil? || args.strip.empty?
+          puts "Usage: standards <type>"
+          puts "Available: owasp, mapping"
+          return
+        end
+
+        case args.downcase
+        when 'owasp'
+          require_relative '../standards/owasp_mobile_top10'
+          puts "\nOWASP Mobile Top 10 Assessment"
+          puts "==============================\n\n"
+          
+          MPF::Standards::OWASPMobileTop10.all.each do |id, info|
+            puts "#{id}: #{info[:name]} - #{info[:severity]}"
+            puts "    #{info[:description]}"
+            puts ""
+          end
+        when 'mapping'
+           show_exploit_mapping
+        else
+          puts "[-] Unknown standard type: #{args}"
+        end
+      end
+
+      def show_exploit_mapping
+        puts "\nExploit Module -> OWASP Category Mapping"
+        puts "========================================"
+        puts format("%-35s | %-15s", "Exploit Module", "OWASP Category")
+        puts "-" * 53
+        
+        mappings = {
+          "exploit/android/exported_provider" => "M3",
+          "exploit/android/exported_activity" => "M3",
+          "exploit/android/exported_service"  => "M3",
+          "exploit/android/insecure_broadcast" => "M3",
+          "exploit/android/sql_injection"     => "M4",
+          "exploit/android/path_traversal"    => "M4",
+          "exploit/android/webview_rce"       => "M4",
+          "exploit/android/deeplink_injection" => "M4",
+          "exploit/android/insecure_webview"  => "M5"
+        }
+        
+        mappings.each do |mod, cat|
+           puts format("%-35s | %-15s", mod, cat)
+        end
+        puts "\n"
+      end
